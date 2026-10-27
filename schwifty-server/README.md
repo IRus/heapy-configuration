@@ -1,3 +1,30 @@
+# Schwifty
+
+## Operations
+
+All server containers are declared in `compose.yaml`. Configuration changes go
+through Git; secrets and persistent data use local `.gitignore` files.
+
+```sh
+ssh schwifty
+cd /home/pi/heapy-configuration
+git pull --ff-only
+cd schwifty-server
+docker compose config -q
+docker compose pull SERVICE
+docker compose up -d --no-deps SERVICE
+```
+
+From the workstation: `kotlinr schwifty-server/scripts/check.main.kts --host schwifty`.
+This checks Git cleanliness, Compose declarations and running containers without
+installing Kotlin on the server. Omit `--host schwifty` for local checks.
+
+Our applications follow `main` and are updated by Kodkod. Kodkod and Kinetica
+docs publish only `latest` and keep that tag. Third-party images
+keep their selected versions. The existing cron still updates TT-RSS sources
+and prunes unused Docker resources. Keep backups outside the checkout under
+`/home/pi/backups/`; preserve `.env`, secret/data directories and Docker volumes.
+
 ## Wireguard setup
 
 To access OpenAI server need to setup Wireguard VPN.
@@ -113,170 +140,3 @@ the link can browse and download.
 
 Add files by placing them on the host under `ibragimov_by/files/` — the dir is
 bind-mounted read-only into the container. Contents are git-ignored.
-
-
-## Bedroom planner
-
-Public read-only app at <https://bedroom.heapyhop.com>; private repository `IRus/bedroom-planner`.
-The `bedroom_planner` service uses `ghcr.io/irus/bedroom-planner:main` on the
-`schwifty` network, listening on port 8080 with `/healthz`. The image has its
-own healthcheck and includes all frontend dependencies; no volumes or host
-ports are needed. Kodkod handles unhealthy-container restarts. Automatic image
-updates are disabled until the updater has dedicated private-registry credentials.
-
-The remotely managed `schwifty-server` Cloudflare Tunnel routes this hostname
-to `http://bedroom_planner:8080`; DNS is a proxied tunnel CNAME. Cloudflare Access
-is intentionally disabled: anyone can load the page and base room model.
-Edits stay in browser localStorage and do not modify server files. Tunnel
-settings are managed in Cloudflare, not in this repository.
-
-Deploy only this service:
-
-```sh
-docker compose pull bedroom_planner
-docker compose up -d --no-deps bedroom_planner
-docker compose exec -T bedroom_planner wget -qO- http://127.0.0.1:8080/healthz
-```
-
-Pulling requires read access to the private GHCR package. For the initial
-deployment an authenticated Docker client pulled through `ssh://schwifty`, using
-a temporary local registry login; no registry token was stored on the server.
-Layouts are stored in browser localStorage per origin. To move a layout from
-the old localhost/ChatGPT Site, export JSON there and import it at the new URL.
-
-## Trip planner
-
-<https://trip.heapyhop.com>: Kotlin/Ktor backend and static frontend, with a
-shared SQLite plan and the last 100 revisions. The source `IRus/november_2026`
-and image `ghcr.io/irus/november_2026:main` are private. Build locally using
-`npm run build`, `./kotlin test`, and `./kotlin package` before the Docker build.
-The service runs as UID 1000, with a read-only root and persistent
-`./trip/data:/data`. Create this directory owned by pi (1000:1000), mode 700.
-Do not delete it on deployment. Include this directory in server backups;
-copy a stopped database or use SQLite's online backup API, not just the live
-main DB file (WAL may contain recent transactions). JSON export and retained
-revisions are recovery aids, not an off-server backup.
-
-Cloudflare Access continues to allow the owner email and Nastya Access group.
-Ktor independently validates the Access JWT issuer, audience and signature.
-The normal tunnel route to `http://trip_heapyhop_com:8080` requires Access JWTs.
-A more specific `/calendar/*` Access app bypasses browser login only for the
-calendar subscription path. Its tunnel ingress matches exactly
-`^/calendar/[A-Za-z0-9_-]{43}\.ics$` before the protected site route and does
-not require an Access JWT. The backend requires a random 256-bit revocable
-subscription token here, stored only as a SHA-256 hash. No public listing,
-mutation, API or static content is exposed by that route. Do not log feed URLs.
-Each signed-in user creates/revokes their own read-only link inside the site.
-
-Publish with a temporary authenticated local Docker client over
-`ssh://schwifty`; do not store registry tokens on the server. Automatic image
-updates remain disabled. Restart only `trip_heapyhop_com`:
-
-```sh
-docker compose up -d --no-deps trip_heapyhop_com
-docker compose exec -T trip_heapyhop_com curl -fsS http://127.0.0.1:8080/healthz
-```
-
-Verify the API redirects unauthenticated external clients to Access; direct
-origin API calls without a valid JWT return 401. Unknown calendar tokens must
-return 404. For rollback, preserve the database and use the previous image;
-the pre-backend static image is retained locally as `:before-backend`.
-
-## Solo accounting
-
-`solo.heapyhop.com` routes through the existing Cloudflare Tunnel to
-`http://solo_accounting:8080`. No host port is published. The source is the
-`server/` directory in private repository `IRus/solo-history-processor`;
-the private image is `ghcr.io/irus/solo-history-processor`. The final image
-contains one static Go binary and CA certificates, running as UID 1000.
-Kotlin conversion tooling remains independent.
-
-Configure the `SOLO_*` variables from `.env-template` in the server's untracked
-`.env`. `SOLO_TELEGRAM_CHAT_ID` is the negative group ID. Every human member of
-this group (including anonymous group administrators) can use accounting;
-other chats and bots are ignored. Give the bot admin rights or disable group
-privacy in BotFather. Telegram uses long polling, not a webhook. A pre-existing
-webhook must be deliberately removed before startup. Run only one instance.
-
-Create `solo/data` owned by 1000:1000, mode 700. Do not replace this directory
-on deployment. It contains the SQLite database, WAL, audit journal and durable
-reply queue. A new database starts at zero; after the bot is running send
-`Purchase: EUR970.98` once to establish the starting amount. Restarts do not
-reset it. Foreign currencies are converted to EUR through Frankfurter's public
-API without another secret. Daily rates are persisted, and the original amount,
-rate, rate date and result are audited. Pending conversions survive restart;
-the displayed balance remains provisional until they finish. See the source
-README for date selection, exact rounding and unsupported currencies.
-
-Reply `/reprocess` to a missed user message: its original chat/message ID
-prevents duplicate booking. Deleted messages and lost edit history cannot be
-recovered this way. HTTP SMS intake starts independently of Telegram.
-
-GitHub Actions in the source repository runs vet, race tests and vulnerability
-checks, then publishes AMD64/ARM64 images to private GHCR. It tags each commit
-and reports its digest. Pin `SOLO_IMAGE` to the resulting immutable digest.
-Keep registry credentials in a temporary local Docker client configuration,
-not on schwifty. Automatic image updates are disabled. Deploy only this service:
-
-```sh
-mkdir -p solo/data
-chmod 700 solo/data
-docker compose up -d --no-deps solo_accounting
-docker compose exec -T solo_accounting /solo healthcheck
-```
-
-The iPhone posts `{id,text}` to `POST /v1/operations` with
-`Authorization: Bearer <SOLO_INGEST_API_KEY>`. Persist an ID and text before
-sending and reuse them on retries. Replace the old direct Telegram call;
-the server now publishes SMS and accounting results. Different IDs are distinct
-operations even when the text matches. This does not deduplicate two separate
-Shortcut runs that generated different IDs.
-
-`GET /healthz` is liveness. Docker healthcheck uses public `GET /readyz` for
-polling failures, permanent reply failures, and delayed delivery. Kodkod handles
-unhealthy containers and notifications. `/v1/status`,
-`/v1/audit`, and `/v1/outbox` require `SOLO_ADMIN_API_KEY`. Do not put that key
-on the phone. The source README describes pagination, cancellations and retry
-operations. Neither keys nor message text are written to application logs.
-
-For a consistent SQLite snapshot including WAL data:
-
-```sh
-docker compose exec -T solo_accounting /solo backup /data/solo-backup-20261016.db
-docker compose exec -T solo_accounting /solo verify
-```
-
-Backup scheduling and off-host retention are managed by the owner. Use unique
-filenames and test restore before relying on the backups. Copying only the live
-main DB file is unsafe. Restore with the service stopped, preserving the old
-DB/WAL/SHM elsewhere and without mixing old WAL files with the restored DB.
-Preserve data on rollback. Currency support upgrades the SQLite schema from
-v1 to v2. A v1 binary refuses a v2 database: returning to v1 requires the
-pre-upgrade snapshot and reconciliation of subsequent operations. Telegram retains pending updates
-for at most 24 hours; longer outages require reconciliation. Telegram replies
-can duplicate after ambiguous network failures, but carry the same audit
-record number and never book the operation twice.
-
-## Heapy landing at heapy.io
-
-The `heapy_io_root` service serves the ecosystem story at `/` and the Komok page
-at `/komok/` from `ghcr.io/heapy/heapy-landing:main`, built by the `Landing`
-workflow in [Heapy/heapy-landing](https://github.com/Heapy/heapy-landing).
-The image contains static files and nginx on port 80, with `/healthz`.
-The existing `heapy_io` ingress routes `/` to this service; `/kotlin_jobs` and
-`kinetica.heapy.io` retain their separate upstreams.
-
-After the image has been published:
-
-```sh
-docker compose pull heapy_io_root
-docker compose up -d --no-deps heapy_io_root
-docker compose exec -T heapy_io_root wget -qO- http://127.0.0.1/healthz
-docker compose exec -T heapy_io wget -qO- http://heapy_io_root/
-docker compose exec -T heapy_io wget -qO- http://heapy_io_root/komok/
-```
-
-Only recreate `heapy_io_root`; the ingress resolves its Docker DNS name on
-requests. The existing auto-update label follows the `main` image tag.
-For rollback, select a previous `ghcr.io/heapy/heapy-landing:sha-<commit>` image
-in this service and run `docker compose up -d --no-deps heapy_io_root`.

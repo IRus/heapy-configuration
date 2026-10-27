@@ -67,7 +67,31 @@ networks:
     driver_opts:
       com.docker.network.driver.mtu: 1400
 
+volumes:
+  dotki_data:
+    name: dotki-data
+
 services:
+
+  # Public Linux ARM64 image, published by IRus/dotki.
+  dotki:
+    <<: *defaults
+    container_name: dotki
+    image: ghcr.io/irus/dotki:main
+    volumes:
+      - dotki_data:/data
+    labels: *autoheal
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 768m
+    cpus: 2.0
+
 
   # ---------------------------------------------------------------- ingress --
 
@@ -100,6 +124,7 @@ services:
       - sql_heapyhop_com
       - reachable_heapyhop_com
       - cards_heapyhop_com
+      - telegram_mcp
       - solo_accounting
 
   # --------------------------------------------------------------- heapy.io --
@@ -147,9 +172,7 @@ services:
     <<: *defaults
     container_name: "bedroom-planner"
     image: "ghcr.io/irus/bedroom-planner:main"
-    # Private image: authenticated pull is required; do not enable unauthenticated updates.
-    labels:
-      - "kodkod.autoheal.enable=true"
+    labels: *autoheal
     read_only: true
     tmpfs:
       - /tmp
@@ -163,9 +186,7 @@ services:
     <<: *defaults
     container_name: "trip.heapyhop.com"
     image: "ghcr.io/irus/november_2026:main"
-    # Private image built locally with Kotlin Toolchain; no host port.
-    labels:
-      - "kodkod.autoheal.enable=true"
+    labels: *autoheal
     user: "1000:1000"
     read_only: true
     tmpfs:
@@ -332,11 +353,11 @@ services:
       - "./ttrss/data/pgdata:/var/lib/postgresql"
       - "/etc/passwd:/etc/passwd:ro"
 
-  # docker build -t heapy/ttrss:main -f .docker/app/Dockerfile .
+  # Upstream runtime; application sources retain the existing bind mount and cron updates.
   ttrss:
     <<: *defaults
     container_name: "ttrss"
-    image: "heapy/ttrss:main"
+    image: "ghcr.io/tt-rss/tt-rss:latest"
     environment:
       OWNER_UID: 1000
       OWNER_GID: 1000
@@ -349,15 +370,16 @@ services:
       TTRSS_SESSION_COOKIE_LIFETIME: "31536000"
     volumes:
       - "./ttrss/tt-rss:/var/www/html/tt-rss"
+      - "./ttrss/security.ini:/etc/php85/conf.d/99-security.ini:ro"
     depends_on:
       ttrss_database:
         condition: "service_healthy"
 
-  # docker build -t heapy/ttrss-updater:main -f .docker/app/Dockerfile .
+  # Same upstream runtime; only the command differs.
   ttrss_updater:
     <<: *defaults
     container_name: "ttrss_updater"
-    image: "heapy/ttrss-updater:main"
+    image: "ghcr.io/tt-rss/tt-rss:latest"
     command: "/opt/tt-rss/updater.sh"
     stop_grace_period: 0s
     environment:
@@ -370,14 +392,15 @@ services:
       TTRSS_SELF_URL_PATH: "https://ibragimov.by/tt-rss"
     volumes:
       - "./ttrss/tt-rss:/var/www/html/tt-rss"
+      - "./ttrss/security.ini:/etc/php85/conf.d/99-security.ini:ro"
     depends_on:
       - ttrss
 
-  # docker build -t heapy/ttrss-nginx:main -f .docker/web-nginx/Dockerfile .
+  # Published upstream nginx image.
   ttrss_nginx:
     <<: *defaults
     container_name: "ibragimov.by-ttrss"
-    image: "heapy/ttrss-nginx:main"
+    image: "ghcr.io/tt-rss/tt-rss-web-nginx:latest"
     environment:
       APP_UPSTREAM: "ttrss"
     volumes:
@@ -554,12 +577,18 @@ services:
   bkug_by:
     <<: *defaults
     container_name: "bkug.by"
-    image: "wordpress:7.0-php8.5-apache"
+    image: "wordpress:7.1.3-php8.5-apache@sha256:69ae07c7644201fc3af59bafef8cece591399020964b4d4f998c8ed907205e1b"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
     volumes:
       - "./bkug_by/wordpress:/var/www/html"
+      - type: bind
+        source: ./wordpress/security.ini
+        target: /usr/local/etc/php/conf.d/security.ini
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       bkug_by_db:
         condition: "service_healthy"
@@ -586,12 +615,18 @@ services:
   streetball_name:
     <<: *defaults
     container_name: "streetball.name"
-    image: "wordpress:7.0-php8.5-apache"
+    image: "wordpress:7.1.3-php8.5-apache@sha256:69ae07c7644201fc3af59bafef8cece591399020964b4d4f998c8ed907205e1b"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
     volumes:
       - "./streetball_name/wordpress:/var/www/html"
+      - type: bind
+        source: ./wordpress/security.ini
+        target: /usr/local/etc/php/conf.d/security.ini
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       streetball_name_db:
         condition: "service_healthy"
@@ -610,12 +645,18 @@ services:
   shop_streetball_name:
     <<: *defaults
     container_name: "shop.streetball.name"
-    image: "wordpress:7.0-php8.5-apache"
+    image: "wordpress:7.1.3-php8.5-apache@sha256:69ae07c7644201fc3af59bafef8cece591399020964b4d4f998c8ed907205e1b"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
     volumes:
       - "./shop_streetball_name/wordpress:/var/www/html"
+      - type: bind
+        source: ./wordpress/security.ini
+        target: /usr/local/etc/php/conf.d/security.ini
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       shop_streetball_name_db:
         condition: "service_healthy"
@@ -738,6 +779,7 @@ services:
       KODKOD_AUTOHEAL_START_PERIOD: "30"
       KODKOD_UPDATE_INTERVAL: "3600"
       KODKOD_UPDATE_CLEANUP: "true"
+      KODKOD_REGISTRY_AUTHS: "${KODKOD_REGISTRY_AUTHS:?Set registry credentials in .env}"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock"
       - "/etc/localtime:/etc/localtime:ro"
@@ -797,14 +839,47 @@ services:
     ports:
       - "5432:80"
 
+  # Personal MCP behind Cloudflare Access Managed OAuth and the existing tunnel.
+  telegram_mcp:
+    <<: *defaults
+    container_name: "telegram-mcp"
+    image: "ghcr.io/irus/telegram-mcp:main"
+    labels: *autoheal
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    environment:
+      MCP_PUBLIC_HOST: "tgpt-mcp.heapyhop.com"
+      CF_ACCESS_ISSUER: "${TELEGRAM_MCP_ACCESS_ISSUER}"
+      CF_ACCESS_AUDIENCE: "${TELEGRAM_MCP_ACCESS_AUDIENCE}"
+      CF_ACCESS_ALLOWED_EMAIL: "${TELEGRAM_MCP_ALLOWED_EMAIL}"
+      TELEGRAM_RECIPIENTS: "${TELEGRAM_MCP_RECIPIENTS}"
+      TELEGRAM_BOT_TOKEN_FILE: "/run/secrets/telegram_bot_token"
+      TELEGRAM_SEND_ENABLED: "${TELEGRAM_MCP_SEND_ENABLED:-false}"
+      FILE_DOWNLOAD_HOSTS: "${TELEGRAM_MCP_FILE_DOWNLOAD_HOSTS:-files.oaiusercontent.com}"
+    volumes:
+      - ./telegram-mcp-secrets/bot-token:/run/secrets/telegram_bot_token:ro
+
   # ---------------------------------------------------- solo.heapyhop.com --
 
   solo_accounting:
     <<: *defaults
     container_name: "solo-accounting"
-    image: "${SOLO_IMAGE:-ghcr.io/irus/solo-history-processor@sha256:202aa5a9f17209ad3af2c9278e58b964d855919ccbb0d96ed0b030a0b405237e}"
-    labels:
-      - "kodkod.autoheal.enable=true"
+    image: "ghcr.io/irus/solo-history-processor:main"
+    labels: *autoheal
     user: "1000:1000"
     read_only: true
     security_opt:
