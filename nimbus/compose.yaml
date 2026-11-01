@@ -7,7 +7,7 @@ services:
     <<: *journald
     container_name: "mosquitto"
     restart: "always"
-    image: "eclipse-mosquitto:2.1-alpine"
+    image: "eclipse-mosquitto:2.1.2-alpine"
     volumes:
       - "./mosquitto/config:/mosquitto/config"
       - "./mosquitto/data:/mosquitto/data"
@@ -20,7 +20,7 @@ services:
     container_name: "zigbee2mqtt"
     restart: "always"
     privileged: true
-    image: "koenkk/zigbee2mqtt:2.12.1"
+    image: "koenkk/zigbee2mqtt:2.14.3"
     devices:
       - "/dev/ttyUSB0:/dev/ttyUSB0"
     volumes:
@@ -34,7 +34,7 @@ services:
     <<: *journald
     container_name: "prometheus"
     restart: "always"
-    image: "prom/prometheus:v3.13.1"
+    image: "prom/prometheus:v3.15.1"
     user: "1000:1000"
     volumes:
       - "./prometheus/data:/prometheus"
@@ -45,7 +45,7 @@ services:
     container_name: "home_assistant"
     restart: "always"
     privileged: true
-    image: "ghcr.io/home-assistant/home-assistant:2026.7"
+    image: "ghcr.io/home-assistant/home-assistant:2026.10.4"
     volumes:
       - "./home_assistant:/config"
       - "/etc/localtime:/etc/localtime:ro"
