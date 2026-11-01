@@ -144,4 +144,4 @@ cameras:
 # file is actually written for: on startup Frigate migrates anything older and
 # writes the result back over this file, which would otherwise leave the copy
 # in git permanently behind the one on the host.
-version: 0.17-0
+version: 0.18-0
