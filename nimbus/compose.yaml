@@ -55,7 +55,7 @@ services:
     <<: *journald
     container_name: "matter-server"
     restart: "always"
-    image: "ghcr.io/matter-js/matterjs-server:stable"
+    image: "ghcr.io/matter-js/matterjs-server:1.5.5"
     volumes:
       - "./matter-server:/data"
       - "/run/dbus:/run/dbus:ro"
