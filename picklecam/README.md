@@ -28,7 +28,7 @@ rm lazydocker.tar.gz
 ### cloudflared
 
 ```
-wget https://github.com/cloudflare/cloudflared/releases/download/2026.7.3/cloudflared-linux-amd64
+wget https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-linux-amd64
 sudo mv cloudflared-linux-amd64 /usr/bin/cloudflared
 sudo chmod u+x /usr/bin/cloudflared
 ```
