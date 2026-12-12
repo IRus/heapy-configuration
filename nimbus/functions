@@ -23,11 +23,11 @@ function hh_cloudflare_update() {
 
 function hh_pull_docker_images() {
   echo "[🆕] Pull latest images"
-  docker pull eclipse-mosquitto:2.1.2-alpine
-  docker pull koenkk/zigbee2mqtt:2.14.3
-  docker pull ghcr.io/home-assistant/home-assistant:2026.10.4
-  docker pull prom/prometheus:v3.15.1
-  docker pull ghcr.io/matter-js/matterjs-server:1.5.5
+  docker pull eclipse-mosquitto:2.1.4-alpine
+  docker pull koenkk/zigbee2mqtt:2.14.4
+  docker pull ghcr.io/home-assistant/home-assistant:2026.12.2
+  docker pull prom/prometheus:v3.17.0
+  docker pull ghcr.io/matter-js/matterjs-server:1.6.1
 }
 
 function hh_compose_up() {

@@ -44,7 +44,7 @@ rm lazydocker.tar.gz
 ### cloudflared
 
 ```
-wget https://github.com/cloudflare/cloudflared/releases/download/2026.7.3/cloudflared-linux-arm64 --output-document cloudflared
+wget https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-linux-arm64 --output-document cloudflared
 sudo mv cloudflared /usr/bin/cloudflared
 sudo chmod u+x /usr/bin/cloudflared
 ```
@@ -59,8 +59,8 @@ argonone-config
 ### rclone
 
 ```
-wget https://downloads.rclone.org/v1.66.0/rclone-v1.66.0-linux-arm64.zip --output-document rclone.zip
-unzip -j rclone.zip rclone-v1.66.0-linux-arm64/rclone
+wget https://downloads.rclone.org/v1.76.1/rclone-v1.76.1-linux-arm64.zip --output-document rclone.zip
+unzip -j rclone.zip rclone-v1.76.1-linux-arm64/rclone
 sudo mv rclone /usr/bin/rclone
 rclone selfupdate
 ```
