@@ -7,7 +7,7 @@ services:
     <<: *journald
     container_name: "ingress"
     restart: "always"
-    image: "quay.io/oauth2-proxy/oauth2-proxy:v7.15.5"
+    image: "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6"
     volumes:
       - "./ingress/authenticated-emails:/etc/oauth2-proxy/authenticated-emails"
     ports:
@@ -30,7 +30,7 @@ services:
     container_name: "frigate"
     restart: "always"
     privileged: true
-    image: "ghcr.io/blakeblackshear/frigate:0.18.2"
+    image: "ghcr.io/blakeblackshear/frigate:0.18.4"
     shm_size: "1gb"
     volumes:
       - "/dev/bus/usb:/dev/bus/usb"
