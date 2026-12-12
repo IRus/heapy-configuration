@@ -242,7 +242,7 @@ services:
   sql_heapyhop_com_database:
     <<: *defaults
     container_name: "sql.heapyhop.com_database"
-    image: "postgres:18.6"
+    image: "postgres:18.7"
     user: "1000:1000"
     shm_size: "512M"
     healthcheck: *postgres-healthcheck
@@ -341,7 +341,7 @@ services:
   ttrss_database:
     <<: *defaults
     container_name: "ttrss_database"
-    image: "postgres:18.6"
+    image: "postgres:18.7"
     user: "1000:1000"
     shm_size: "512M"
     healthcheck: *postgres-healthcheck
@@ -449,7 +449,7 @@ services:
   awesome_kotlin_database:
     <<: *defaults
     container_name: "awesome_kotlin_database"
-    image: "postgres:18.6"
+    image: "postgres:18.7"
     user: "1000:1000"
     shm_size: "512M"
     healthcheck: *postgres-healthcheck
@@ -506,7 +506,7 @@ services:
   kotbot_database:
     <<: *defaults
     container_name: "kotbot_database"
-    image: "postgres:18.6"
+    image: "postgres:18.7"
     user: "1000:1000"
     shm_size: "512M"
     healthcheck: *postgres-healthcheck
@@ -544,7 +544,7 @@ services:
   tgpt_database:
     <<: *defaults
     container_name: "tgpt_database"
-    image: "postgres:18.6"
+    image: "postgres:18.7"
     user: "1000:1000"
     shm_size: "512M"
     healthcheck: *postgres-healthcheck
@@ -577,7 +577,7 @@ services:
   bkug_by:
     <<: *defaults
     container_name: "bkug.by"
-    image: "wordpress:7.1.4-php8.5-apache@sha256:131532d893b5dc4fdf4312a878b7e5e4e4d1d40eb54c854c78eddf6282457dfb"
+    image: "wordpress:7.2-php8.5-apache@sha256:a044a2cb23145a81e9d6e308865fe353ee1b46621feb23622a35cb64a6bb9382"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
@@ -596,7 +596,7 @@ services:
   bkug_by_db:
     <<: *defaults
     container_name: "bkug.by_db"
-    image: "mariadb:11.8.9"
+    image: "mariadb:11.8.10"
     healthcheck: *mariadb-healthcheck
     environment:
       MARIADB_ROOT_PASSWORD: "Eb95FAoyGMLiMXp1xcBPDzCBf0jMnL3EFKTnBZBWaz3ac0pVrS"
@@ -615,7 +615,7 @@ services:
   streetball_name:
     <<: *defaults
     container_name: "streetball.name"
-    image: "wordpress:7.1.4-php8.5-apache@sha256:131532d893b5dc4fdf4312a878b7e5e4e4d1d40eb54c854c78eddf6282457dfb"
+    image: "wordpress:7.2-php8.5-apache@sha256:a044a2cb23145a81e9d6e308865fe353ee1b46621feb23622a35cb64a6bb9382"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
@@ -634,7 +634,7 @@ services:
   streetball_name_db:
     <<: *defaults
     container_name: "streetball.name_db"
-    image: "mariadb:11.8.9"
+    image: "mariadb:11.8.10"
     healthcheck: *mariadb-healthcheck
     environment:
       MARIADB_ROOT_PASSWORD: "YKmpxXYrAwQOgREv2f9iGXNzyheGVwLlGK8SA1qcvk0S8kOtby"
@@ -645,7 +645,7 @@ services:
   shop_streetball_name:
     <<: *defaults
     container_name: "shop.streetball.name"
-    image: "wordpress:7.1.4-php8.5-apache@sha256:131532d893b5dc4fdf4312a878b7e5e4e4d1d40eb54c854c78eddf6282457dfb"
+    image: "wordpress:7.2-php8.5-apache@sha256:a044a2cb23145a81e9d6e308865fe353ee1b46621feb23622a35cb64a6bb9382"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
@@ -664,7 +664,7 @@ services:
   shop_streetball_name_db:
     <<: *defaults
     container_name: "shop.streetball.name_db"
-    image: "mariadb:11.8.9"
+    image: "mariadb:11.8.10"
     healthcheck: *mariadb-healthcheck
     environment:
       MARIADB_ROOT_PASSWORD: "7xcDfuvCt4BsNTB1LpDWUleWcc5WxWcyUxcXdo10hEQy2w4VrZ"
@@ -677,7 +677,7 @@ services:
   monitoring_grafana:
     <<: *defaults
     container_name: "monitoring_grafana"
-    image: "grafana/grafana:13.3.0"
+    image: "grafana/grafana:13.4.0"
     user: "1000:1000"
     environment:
       GF_SERVER_ROOT_URL: "https://monitoring.ibragimov.by"
@@ -697,7 +697,7 @@ services:
   monitoring_prometheus:
     <<: *defaults
     container_name: "monitoring_prometheus"
-    image: "prom/prometheus:v3.15.1"
+    image: "prom/prometheus:v3.17.0"
     user: "1000:1000"
     volumes:
       - "./prometheus/data:/prometheus"
@@ -714,7 +714,7 @@ services:
   monitoring_loki:
     <<: *defaults
     container_name: "monitoring_loki"
-    image: "grafana/loki:3.7.9"
+    image: "grafana/loki:3.7.11"
     user: "1000:1000"
     command: -config.file=/etc/loki/config.yml
     volumes:
@@ -725,7 +725,7 @@ services:
   monitoring_alloy:
     <<: *defaults
     container_name: "monitoring_alloy"
-    image: "grafana/alloy:v1.21.3"
+    image: "grafana/alloy:v1.22.1"
     user: "0:0"
     command:
       - "run"
@@ -745,7 +745,7 @@ services:
   monitoring_node_exporter:
     <<: *defaults
     container_name: "monitoring_node_exporter"
-    image: "prom/node-exporter:v1.12.1"
+    image: "prom/node-exporter:v1.13.1"
     pid: "host"
     command:
       - "--path.rootfs=/host"
@@ -757,7 +757,7 @@ services:
     <<: *defaults
     container_name: "monitoring_cadvisor"
     # Images moved to ghcr.io as of v0.53.0; gcr.io only carries older tags.
-    image: "ghcr.io/google/cadvisor:v0.60.6"
+    image: "ghcr.io/google/cadvisor:v0.61.1"
     privileged: true
     devices:
       - "/dev/kmsg:/dev/kmsg"

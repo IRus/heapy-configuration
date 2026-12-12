@@ -1,6 +1,6 @@
 #!/usr/bin/env kotlinr
 /** Check the stack locally; --host schwifty also audits the server over SSH. */
-@file:DependsOn("org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.11.0")
+@file:DependsOn("org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0")
 
 import java.nio.file.Path
 import kotlin.io.path.*
