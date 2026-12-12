@@ -1,4 +1,4 @@
-FROM ubuntu:20.04 AS builder
+FROM ubuntu:26.04 AS builder
 WORKDIR /
 RUN export DEBIAN_FRONTEND=noninteractive; apt-get update \
     && apt-get install --no-install-recommends -qqy \
@@ -15,7 +15,7 @@ WORKDIR /MTProxy
 
 RUN make
 
-FROM ubuntu:20.04
+FROM ubuntu:26.04
 WORKDIR /
 RUN export DEBIAN_FRONTEND=noninteractive; apt-get update \
     && apt-get install --no-install-recommends -qqy \
