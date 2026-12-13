@@ -80,6 +80,22 @@ cameras:
           roles:
             - record
             - detect
+    objects:
+      mask:
+        object_mask_1:
+          friendly_name: Object Mask 1
+          enabled: true
+          coordinates: "0.539,0.208,0.536,0.142,0.659,0.131,0.658,0.195,0.658,0.277,0.582,0.272,0.582,0.206"
+        object_mask_2:
+          friendly_name: Object Mask 2
+          enabled: true
+          coordinates: "0.124,0.406,0.274,0.363,0.277,0.504,0.136,0.569"
+    motion:
+      mask:
+        motion_mask_1:
+          friendly_name: Motion Mask 1
+          enabled: true
+          coordinates: "0.274,0.361,0.123,0.406,0.139,0.567,0.278,0.506"
   home_kitchen:
     ffmpeg:
       output_args:
