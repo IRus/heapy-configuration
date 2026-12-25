@@ -603,7 +603,7 @@ services:
   bkug_by_db:
     <<: *defaults
     container_name: "bkug.by_db"
-    image: "mariadb:11.8.10"
+    image: "mariadb:12.3.4"
     healthcheck: *mariadb-healthcheck
     environment:
       MARIADB_ROOT_PASSWORD: "Eb95FAoyGMLiMXp1xcBPDzCBf0jMnL3EFKTnBZBWaz3ac0pVrS"
