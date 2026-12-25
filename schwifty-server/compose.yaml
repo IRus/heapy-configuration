@@ -575,6 +575,7 @@ services:
       ADMIN_GROUP: "${TG_SPAM_ADMIN_GROUP}"
       NO_SPAM_REPLY: "${TG_SPAM_NO_SPAM_REPLY}"
       SERVER_AUTH: "${TG_SPAM_SERVER_AUTH}"
+      CAS_TOKEN: "${TG_SPAM_CAS_TOKEN:-}"
     volumes:
       - "./tg-spam/data:/srv/data"
 
