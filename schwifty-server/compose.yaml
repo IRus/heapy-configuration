@@ -243,7 +243,7 @@ services:
   sql_heapyhop_com_database:
     <<: *defaults
     container_name: "sql.heapyhop.com_database"
-    image: "postgres:18.7"
+    image: "postgres:19.0"
     user: "1000:1000"
     shm_size: "512M"
     healthcheck: *postgres-healthcheck
