@@ -405,7 +405,7 @@ services:
   ttrss_nginx:
     <<: *defaults
     container_name: "ibragimov.by-ttrss"
-    image: "ghcr.io/tt-rss/tt-rss-web-nginx:latest"
+    image: "ghcr.io/tt-rss/tt-rss-web-nginx:20261224-020342"
     environment:
       APP_UPSTREAM: "ttrss"
     volumes:
