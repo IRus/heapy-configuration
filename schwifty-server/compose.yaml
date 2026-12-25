@@ -582,7 +582,7 @@ services:
   bkug_by:
     <<: *defaults
     container_name: "bkug.by"
-    image: "wordpress:7.2-php8.5-apache@sha256:a044a2cb23145a81e9d6e308865fe353ee1b46621feb23622a35cb64a6bb9382"
+    image: "wordpress:7.2-php8.5-apache"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
@@ -620,7 +620,7 @@ services:
   streetball_name:
     <<: *defaults
     container_name: "streetball.name"
-    image: "wordpress:7.2-php8.5-apache@sha256:a044a2cb23145a81e9d6e308865fe353ee1b46621feb23622a35cb64a6bb9382"
+    image: "wordpress:7.2-php8.5-apache"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
@@ -650,7 +650,7 @@ services:
   shop_streetball_name:
     <<: *defaults
     container_name: "shop.streetball.name"
-    image: "wordpress:7.2-php8.5-apache@sha256:a044a2cb23145a81e9d6e308865fe353ee1b46621feb23622a35cb64a6bb9382"
+    image: "wordpress:7.2-php8.5-apache"
     user: "1000:1000"
     security_opt:
       - "no-new-privileges:true"
