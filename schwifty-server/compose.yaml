@@ -581,9 +581,12 @@ services:
 
   # --------------------------------------------------------------- wordpress --
 
+  # Keep public domains out of Docker DNS. WordPress calls its own HTTPS API
+  # through Cloudflare, which reaches these HTTP origins by Compose service name.
   bkug_by:
     <<: *defaults
-    container_name: "bkug.by"
+    container_name: "bkug.by-wp"
+    hostname: "bkug.by-wp"
     image: "wordpress:7.2-php8.5-apache"
     user: "1000:1000"
     security_opt:
@@ -621,7 +624,8 @@ services:
 
   streetball_name:
     <<: *defaults
-    container_name: "streetball.name"
+    container_name: "streetball.name-wp"
+    hostname: "streetball.name-wp"
     image: "wordpress:7.2-php8.5-apache"
     user: "1000:1000"
     security_opt:
@@ -651,7 +655,8 @@ services:
 
   shop_streetball_name:
     <<: *defaults
-    container_name: "shop.streetball.name"
+    container_name: "shop.streetball.name-wp"
+    hostname: "shop.streetball.name-wp"
     image: "wordpress:7.2-php8.5-apache"
     user: "1000:1000"
     security_opt:
