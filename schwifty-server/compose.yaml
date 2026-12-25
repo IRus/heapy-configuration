@@ -671,7 +671,7 @@ services:
   shop_streetball_name_db:
     <<: *defaults
     container_name: "shop.streetball.name_db"
-    image: "mariadb:11.8.10"
+    image: "mariadb:12.3.4"
     healthcheck: *mariadb-healthcheck
     environment:
       MARIADB_ROOT_PASSWORD: "7xcDfuvCt4BsNTB1LpDWUleWcc5WxWcyUxcXdo10hEQy2w4VrZ"
