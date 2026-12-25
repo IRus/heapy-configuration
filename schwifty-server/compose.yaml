@@ -357,7 +357,7 @@ services:
   ttrss:
     <<: *defaults
     container_name: "ttrss"
-    image: "ghcr.io/tt-rss/tt-rss:latest"
+    image: "ghcr.io/tt-rss/tt-rss:20261224-020342"
     environment:
       OWNER_UID: 1000
       OWNER_GID: 1000
@@ -382,7 +382,7 @@ services:
   ttrss_updater:
     <<: *defaults
     container_name: "ttrss_updater"
-    image: "ghcr.io/tt-rss/tt-rss:latest"
+    image: "ghcr.io/tt-rss/tt-rss:20261224-020342"
     command: "/opt/tt-rss/updater.sh"
     stop_grace_period: 0s
     environment:
