@@ -730,7 +730,7 @@ services:
   monitoring_alloy:
     <<: *defaults
     container_name: "monitoring_alloy"
-    image: "grafana/alloy:v1.22.1"
+    image: "grafana/alloy:v1.23.0"
     user: "0:0"
     command:
       - "run"
