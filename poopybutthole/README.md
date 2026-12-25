@@ -34,6 +34,18 @@ sudo systemctl daemon-reload
 sudo systemctl enable load-iptable-nat.service
 ```
 
+## Tailscale exit node
+
+Set the default FORWARD policy to DROP before enabling IPv4 and IPv6 forwarding.
+
+```sh
+cd /root/heapy-configuration/poopybutthole/tailscale
+install -Dm644 10-forward-policy.conf -t /etc/systemd/system/systemd-sysctl.service.d/
+install -m644 99-tailscale.conf /etc/sysctl.d/
+systemctl daemon-reload
+systemctl restart systemd-sysctl
+```
+
 ## Run and update
 
 ```sh
