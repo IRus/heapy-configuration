@@ -362,6 +362,9 @@ services:
       OWNER_UID: 1000
       OWNER_GID: 1000
       SKIP_RSYNC_ON_STARTUP: true
+      # Use the cron-updated Git checkout for version checks instead of the image build.
+      CI_COMMIT_SHORT_SHA: ""
+      CI_COMMIT_TIMESTAMP: ""
       TTRSS_DB_HOST: "ttrss_database"
       TTRSS_DB_USER: "tinytinyrss"
       TTRSS_DB_NAME: "tinytinyrss"
@@ -385,6 +388,8 @@ services:
     environment:
       OWNER_UID: 1000
       OWNER_GID: 1000
+      CI_COMMIT_SHORT_SHA: ""
+      CI_COMMIT_TIMESTAMP: ""
       TTRSS_DB_HOST: "ttrss_database"
       TTRSS_DB_USER: "tinytinyrss"
       TTRSS_DB_NAME: "tinytinyrss"
