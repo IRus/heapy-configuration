@@ -70,6 +70,7 @@ networks:
 volumes:
   dotki_data:
     name: dotki-data
+  pgadmin_data:
 
 services:
 
@@ -836,7 +837,9 @@ services:
   pgadmin:
     <<: *defaults
     container_name: "pgadmin"
-    image: "dpage/pgadmin4:latest"
+    image: "dpage/pgadmin4:9.20"
+    volumes:
+      - "pgadmin_data:/var/lib/pgadmin"
     shm_size: "512M"
     environment:
       PGADMIN_DEFAULT_EMAIL: "foo@bar.com"
