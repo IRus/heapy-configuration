@@ -455,7 +455,7 @@ services:
   awesome_kotlin_database:
     <<: *defaults
     container_name: "awesome_kotlin_database"
-    image: "postgres:18.7"
+    image: "postgres:19.0"
     user: "1000:1000"
     shm_size: "512M"
     healthcheck: *postgres-healthcheck
