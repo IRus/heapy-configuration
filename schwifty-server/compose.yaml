@@ -565,7 +565,7 @@ services:
   tg_spam:
     <<: *defaults
     container_name: "tg_spam"
-    image: "ghcr.io/umputun/tg-spam:latest"
+    image: "ghcr.io/umputun/tg-spam:v1.29.1"
     environment:
       TELEGRAM_TOKEN: "${TG_SPAM_TELEGRAM_TOKEN}"
       TELEGRAM_GROUP: "${TG_SPAM_TELEGRAM_GROUP}"
