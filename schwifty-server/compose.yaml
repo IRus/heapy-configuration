@@ -55,12 +55,7 @@ networks:
   schwifty:
     name: schwifty
     driver: bridge
-
-  # Match tailscale0 so the first TLS handshake with api.heigit.org succeeds
-  # before Linux has cached the path MTU. Only Reachable uses this bridge.
-  ors_egress:
-    name: ors_egress
-    driver: bridge
+    # Match tailscale0 to avoid TLS timeouts before Linux caches the path MTU.
     driver_opts:
       com.docker.network.driver.mtu: 1280
 
@@ -255,16 +250,11 @@ services:
       - "./sql_heapyhop_com/progress.sql:/docker-entrypoint-initdb.d/02-progress.sql:ro"
       - "/etc/passwd:/etc/passwd:ro"
 
-  # Cloudflared reaches nginx on schwifty. Outbound requests use ors_egress.
   reachable_heapyhop_com:
     <<: *defaults
     container_name: "reachable.heapyhop.com"
     image: "ghcr.io/irus/reachable:main"
     labels: *autoupdate
-    networks:
-      ors_egress:
-        gw_priority: 1
-      schwifty: {}
     environment:
       ORS_API_KEY: "${REACHABLE_ORS_API_KEY}"
       NGINX_ENVSUBST_FILTER: "^ORS_"
