@@ -225,7 +225,7 @@ services:
       # мешать ученику — задание просто засчитывается по совпадению данных.
       LLM_BASE_URL: "http://kotlm:8080/v1"
       LLM_API_KEY: "${SQL_TRAINER_KOTLM_KEY}"
-      LLM_MODEL: "${SQL_TRAINER_LLM_MODEL:-gpt-5.6-sol}"
+      LLM_MODEL: "${SQL_TRAINER_LLM_MODEL:-gpt-6.2-sol}"
     depends_on:
       sql_heapyhop_com_database:
         condition: "service_healthy"
@@ -809,7 +809,7 @@ services:
       KOTLM_CLIENTS_FILE: "/secrets/clients.json"
       KOTLM_STATE_DIR: "/var/lib/kotlm"
       KOTLM_ADMIN_KEY: "${KOTLM_ADMIN_KEY}"
-      KOTLM_ALLOWED_MODELS: "${KOTLM_ALLOWED_MODELS:-gpt-5.6-sol,gpt-5.6-luna}"
+      KOTLM_ALLOWED_MODELS: "${KOTLM_ALLOWED_MODELS:-}"
     # Порт слушает только петлевой адрес: снаружи в него ходит tailscale serve,
     # который отдаёт прокси в tailnet. Убрать проброс — отвалятся клиенты
     # с других машин, например visa-spain на claws.
